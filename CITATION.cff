@@ -3,6 +3,7 @@ message: "If you use Human MCP or reproduce its benchmarks, please cite it using
 title: "Human MCP: Sovereign Memory Isolation, Deterministic Cognitive Gating, and Server-Side Ed25519 Receipts over Stateless MCP 2026-07-28"
 version: "1.0.1"
 date-released: "2026-12-29"
+doi: "10.5281/zenodo.25765127"
 license: "MIT"
 repository-code: "https://github.com/ahmedissamramadan/human-mcp"
 url: "https://github.com/ahmedissamramadan/human-mcp"

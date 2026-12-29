@@ -1,5 +1,6 @@
 # Human MCP Core (v1.0)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25765127.svg)](https://doi.org/10.5281/zenodo.25765127)
 [![CI](https://github.com/ahmedissamramadan/human-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedissamramadan/human-mcp/actions/workflows/ci.yml)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0009--9839--1612-A6CE39.svg)](https://orcid.org/0009-0009-9839-1612)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
@@ -8,6 +9,7 @@
 **A Sovereign Four-Layer Protocol Kernel for Memory Isolation, Deterministic Cognitive Gating, Server-Side Ed25519 Receipts, and Dual-Hand Sandboxing over Stateless MCP `2026-07-28`.**
 
 - **Author:** Ahmed Issam Ramadan (Independent Systems Architect & Founder, Artelligence Research, Cairo, Egypt) | ORCID: https://orcid.org/0009-0009-9839-1612
+- **DOI (Zenodo v1.0.1):** https://doi.org/10.5281/zenodo.25765127 (Concept DOI: https://doi.org/10.5281/zenodo.25765126)
 - **Preprint (Named):** [paper/human_mcp_sais2027.pdf](paper/human_mcp_sais2027.pdf)
 - **Double-Blind Submission Edition:** [paper/human_mcp_sais2027_double_blind.pdf](paper/human_mcp_sais2027_double_blind.pdf)
 - **Target Venues:** USENIX SAIS '27 (Paper Deadline: Feb 4, 2027 AoE) and ACM CCS 2027 Cycle 2 (Abstract: Apr 12, 2027; Paper: Apr 19, 2027 AoE)
@@ -75,7 +77,8 @@ This single script:
   author = {Ramadan, Ahmed Issam},
   year   = {2026},
   month  = dec,
-  url    = {https://github.com/ahmedissamramadan/human-mcp},
+  doi    = {10.5281/zenodo.25765127},
+  url    = {https://doi.org/10.5281/zenodo.25765127},
   note   = {Artelligence Research, Cairo, Egypt}
 }
 ```
