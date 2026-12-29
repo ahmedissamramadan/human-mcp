@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: human_sovereign
+          POSTGRES_DB: human_mcp
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U human_sovereign -d human_mcp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      HUMAN_MCP_PG_ADMIN_DSN: postgresql://human_sovereign@127.0.0.1:55432/human_mcp
+      HUMAN_MCP_PG_PROXY_DSN: postgresql://mcp_proxy_service@127.0.0.1:55432/human_mcp
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: Install package and dev dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Apply PostgreSQL 17 FORCE RLS schema
+        run: |
+          PGHOST=127.0.0.1 PGPORT=55432 psql -U human_sovereign -d human_mcp \
+            -v ON_ERROR_STOP=1 -f sql/001_rls_memory_and_evidence.sql
+
+      - name: Run W01 deterministic firewall golden suite
+        run: python cognitive_firewall_v0_1.py --test
+
+      - name: Run pytest suite (RLS, Ed25519 receipts, MCP 2026-07-28)
+        run: pytest -v

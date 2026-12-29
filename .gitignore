@@ -1,0 +1,18 @@
+# Local runtime artifacts & secrets
+.venv/
+.pgdata/
+__pycache__/
+*.pyc
+.pytest_cache/
+keys/*.pem
+keys/*.key
+*.log
+benchmarks/data/
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+.DS_Store

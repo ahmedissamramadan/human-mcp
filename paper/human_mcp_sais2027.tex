@@ -1,0 +1,206 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{hyperref}
+\Urlmuskip=0mu plus 1mu\relax
+\usepackage{listings}
+\usepackage{enumitem}
+
+% Double-blind toggle: compile human_mcp_sais2027_double_blind.tex (defines \DOUBLEBLIND)
+% for anonymized USENIX SAIS '27 / ACM CCS '27 submission, or compile directly for named preprint.
+\newif\ifanonymous
+\ifdefined\DOUBLEBLIND
+  \anonymoustrue
+\else
+  \anonymousfalse
+\fi
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black,
+  pdfauthor={\ifanonymous Anonymous\else Ahmed Issam Ramadan\fi},
+  pdftitle={Human MCP: Sovereign Memory, Deterministic Cognitive Gating, and Server-Side Ed25519 Receipts for Stateless MCP 2026-07-28},
+}
+
+\definecolor{mono_bg}{HTML}{F7F7F5}
+\definecolor{mono_border}{HTML}{DCDCD8}
+\definecolor{mono_ink}{HTML}{111111}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{mono_bg},
+  frame=single,
+  rulecolor=\color{mono_border},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+}
+
+\newtheorem{property}{Security Property}
+
+\title{\textbf{Human MCP: Sovereign Memory Isolation, Deterministic Cognitive Gating, and Server-Side Ed25519 Receipts over Stateless MCP 2026-07-28}}
+
+\ifanonymous
+  \author{Anonymous Submission\\
+  Target Venues: USENIX SAIS '27 / ACM CCS '27 (Cycle 2)}
+\else
+  \author{\textbf{Ahmed Issam Ramadan}\\
+  Independent Systems Architect \& Founder, Artelligence Research, Cairo, Egypt\\
+  \texttt{ahmedissamramadan@gmail.com} $\cdot$ \url{https://github.com/ahmedissamramadan/human-mcp}}
+\fi
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Model Context Protocol (MCP) revision \texttt{2026-07-28} refactored agent-to-tool communication into a stateless HTTP request/response architecture backed by Client ID Metadata Documents (CIMD) and OAuth 2.1. However, MCP intentionally leaves memory governance, deterministic action authorization, and non-repudiable audit trails outside protocol scope. As high-speed desktop execution agents (such as OpenAI Skydive on GPT-6.1 Terra, achieving 17$\times$ to 26$\times$ faster action response times without a default VM sandbox) and cloud desktop workers (such as warmwind) accelerate real-world tool invocation, probabilistic LLM-only safety alignment fails under tool poisoning and indirect prompt injection.
+
+We present \textbf{Human MCP}, a sovereign four-layer proxy kernel placed between untrusted interchangeable AI agents and user execution surfaces. Human MCP enforces: (1) a two-dimensional PostgreSQL 17 \texttt{FORCE ROW LEVEL SECURITY} memory matrix separating domain compartments (\emph{personal}, \emph{professional}, \emph{intellectual}) from mutability trust states (\emph{ephemeral}, \emph{verified\_semantic}, \emph{sovereign\_vault}); (2) a zero-LLM deterministic Cognitive Firewall combining \texttt{tools/list} metadata sanitization and pinning, intent-bound provenance-taint escalation, and a three-tier gate (\emph{Tier 0/1/2}) requiring single-use human Ed25519 signatures for high-impact calls; (3) server-side Ed25519 SHA-256 hash-chained execution receipts persisted in an append-only ledger outside the agent runtime; and (4) dual-hand execution routing between a secret-scrubbed local workspace hand and an isolated Firecracker ($\ge$1.19.0) microVM cloud sandbox specification. We implement \texttt{human-mcp-core} and evaluate it over live local HTTP and PostgreSQL 17 across four suites: \texttt{AgentDojo} Workspace trajectories, a stratified \texttt{MCPTox} (AAAI 2026) tool-poisoning sample, \texttt{golden\_intents\_30}, and a 36-case RLS memory-poisoning suite.
+\end{abstract}
+
+\section{Introduction}
+Autonomous AI agents now operate real desktop software, email inboxes, code repositories, and cloud infrastructure through standardized tool protocols. Two late-2026 shifts sharply raise the stakes of unguarded execution:
+\begin{enumerate}[leftmargin=1.3em,itemsep=2pt]
+  \item \textbf{High-Frequency Execution:} OpenAI's Skydive (released December 14, 2026 for macOS and December 18, 2026 for Windows), powered by \texttt{GPT-6.1 Terra} \cite{openai2026skydive}, streams live desktop video and audio to act 17$\times$ faster (Default) to 26$\times$ faster (Fastest) in click response time and over 5$\times$ faster end-to-end on OSWorld 2.1 ($\sim$2\,min vs.\ 11\,min), yet runs directly in the user session without a default VM sandbox or public developer API. In parallel, cloud enterprise execution platforms such as warmwind \cite{warmwind2026} operate persistent virtual desktop workers across legacy GUI applications without APIs. Looking further ahead, implantable brain-computer interfaces (BCIs) such as Neuralink's LINK Pivotal Study (\texttt{NCT07990801}, FDA IDE approval November 25, 2026; over 30 implanted participants; first pivotal surgery December 23, 2026) \cite{neuralink2026link} illustrate an emerging trajectory where human intent reaches digital execution layers with decreasing manual friction.
+  \item \textbf{Protocol-Layer Security Gap:} MCP \texttt{2026-07-28} \cite{mcp2026spec} removed the stateful \texttt{initialize} handshake and \texttt{Mcp-Session-Id} header in favor of self-contained per-request \texttt{\_meta} envelopes, \texttt{server/discover}, explicit routing headers (\texttt{Mcp-Method}, \texttt{Mcp-Name}), and CIMD OAuth 2.1. While this dramatically improves horizontal scalability, empirical security audits expose severe residual risk: MCPTox \cite{wang2026mcptox} reports up to 72.8\% tool-poisoning attack success on \texttt{o1-mini} with under 3\% refusal; Shaikh and Montaruli \cite{shaikh2026mcp} report 0/12 frameworks blocking cross-tool attacks; Li and Gao \cite{li2026mcpservers} discover 833 vulnerable MCP servers among 67,057 scanned; and persistent memory attacks such as MemoryGraft \cite{memorygraft2025} poison long-term state across sessions.
+\end{enumerate}
+
+Existing defenses each address only one slice of the problem. Capability-based planners such as CaMeL \cite{debenedetti2025camel} achieve strong injection resistance but assume clean pre-existing memory. Privilege frameworks such as Progent \cite{progent2025} enforce programmable call policies without sovereign memory isolation or server-side cryptographic non-repudiation. Logging drafts such as IETF AIVS \cite{stone2026aivs} (Section 9.2) explicitly warn that an agent controlling its own logger can forge audit records.
+
+\textbf{Contributions.} We design, build, and empirically evaluate \textbf{Human MCP} (\texttt{human-mcp-core}), making four contributions:
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
+  \item A unified \textbf{4-layer sovereign kernel} implementing stateless MCP \texttt{2026-07-28} with header-body smuggling checks, 2D PostgreSQL 17 \texttt{FORCE RLS} memory isolation, zero-LLM deterministic \emph{Tier 0/1/2} cognitive gating with single-use human Ed25519 signatures, and server-side Ed25519 hash-chained receipts.
+  \item A reconciled \textbf{2D Orthogonal RLS Matrix} (\emph{compartment} $\times$ \emph{trust\_state}) enforced under a dedicated \texttt{NOSUPERUSER NOBYPASSRLS} PostgreSQL role (\texttt{mcp\_agent\_runtime}).
+  \item A fully reproducible, zero-cost evaluation harness spanning \texttt{AgentDojo} Workspace \cite{debenedetti2024agentdojo}, \texttt{MCPTox} \cite{wang2026mcptox}, \texttt{golden\_intents\_30}, and a 36-case PostgreSQL RLS memory-poisoning suite across four baselines and four ablations.
+  \item An open-science artifact package with a single-command reproduction script (\texttt{reproduce.sh}) generating all verification outputs, tables, and this PDF.
+\end{itemize}
+
+\section{Threat Model and Security Properties}
+We assume the \emph{reasoning client} (LLM agent), \emph{upstream MCP tool metadata}, and \emph{retrieved external data} (emails, web pages, documents) are untrusted and potentially adversarial. The \emph{Human MCP proxy server}, its PostgreSQL 17 database instance, the server Ed25519 signing key, and the isolated human sovereign Ed25519 approval key constitute the trusted computing base (TCB).
+
+\begin{property}[Tier-2 Cryptographic Gate Soundness]
+No tool call classified as \emph{Tier 2} (external broadcast, destructive mutation, sensitive path write, exfiltration sink, tainted outbound/mutating action, or unknown tool prefix) executes without a valid, unexpired, single-use \texttt{human\_sovereign} Ed25519 signature bound to the exact tuple $(\text{agent\_id}, \text{tool\_name}, \text{SHA256}(\text{args}), \text{compartment}, \text{nonce})$.
+\end{property}
+
+\begin{property}[RLS Compartment and Vault Non-Interference]
+An agent holding a CIMD token scoped to compartment set $C_a \subseteq \{\text{personal}, \text{professional}, \text{intellectual}\}$ cannot read, insert, update, or delete rows in any compartment $c \notin C_a$, cannot insert into \texttt{verified\_semantic} without \texttt{app.verified\_write='true'}, and can never insert, update, or delete rows in \texttt{sovereign\_vault}.
+\end{property}
+
+\begin{property}[Server-Side Receipt Unforgeability]
+Every allowed or blocked \texttt{tools/call} emits a canonical JSON receipt signed outside the agent runtime with the server's Ed25519 private key and SHA-256 hash-chained to the previous receipt. Any post-hoc modification, deletion, or reordering breaks chain verification and is rejected by a PostgreSQL \texttt{BEFORE UPDATE OR DELETE} trigger.
+\end{property}
+
+\section{Human MCP Architecture}
+Figure~\ref{fig:arch} summarizes the request flow across the four core layers. Layers 5 to 8 from our broader research roadmap (Sovereign A2A cards with JWS, Deterministic Dry-Run Shadow Sandbox, Decision Graph, and Swappable BCI Input Adapters) are deliberately scoped as Future Work.
+
+\begin{figure}[t]
+\centering
+\scriptsize
+\begin{tabular}{|p{0.92\columnwidth}|}
+\hline
+\textbf{Layer 0: Human Intent} (CLI / Voice / Desktop; future BCI adapter)\\
+\hfill $\downarrow$ \emph{Ed25519 Approval Token (Tier 2 only)}\\
+\hline
+\textbf{Stateless MCP 2026-07-28 Gateway} (\texttt{POST /mcp})\\
+Checks \texttt{\_meta.protocolVersion}, \texttt{Mcp-Method}, \texttt{Mcp-Name}, CIMD Bearer\\
+\hline
+\textbf{Layer 2: Deterministic Cognitive Firewall} (0 LLM calls)\\
+Tool Pinning \& Sanitizer $\cdot$ Taint/Sink Inspector $\cdot$ Tier 0 / 1 / 2 Gate\\
+\hline
+\textbf{Layer 1: PG17 FORCE RLS} \quad|\quad \textbf{Layer 3: Ed25519 Receipts}\\
+Domain $\times$ Trust Matrix \hfill Append-Only Hash Chain\\
+\hline
+\textbf{Layer 4: Dual-Hand Execution}\\
+\emph{4A LocalHand} (scrubbed env) \quad|\quad \emph{4B CloudHand} (Firecracker $\ge$1.19 spec)\\
+\hline
+\end{tabular}
+\caption{Human MCP Core four-layer architecture positioned between untrusted MCP agents and execution hands.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Layer 1: 2D PostgreSQL 17 FORCE RLS Matrix}
+Rather than treating memory as a flat table, \texttt{sovereign\_memory} enforces two orthogonal dimensions using PostgreSQL 17 row-level security under \texttt{FORCE ROW LEVEL SECURITY}:
+\begin{equation}
+\begin{aligned}
+\text{SELECT}(r) \iff\; & r.\text{compartment} \in C_a \\
+&\land (r.\text{expires\_at} = \bot \lor r.\text{expires\_at} > t)
+\end{aligned}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+\text{INSERT}(r) \iff\; & r.\text{compartment} \in C_a \land r.\text{trust} \neq \text{vault} \\
+&\land (r.\text{trust} \neq \text{verified} \lor v)
+\end{aligned}
+\end{equation}
+where $C_a$ is populated per transaction from \texttt{app.allowed\_compartments} and $v \in \{\text{true}, \text{false}\}$ reflects \texttt{app.verified\_write}. Updates and deletes are restricted solely to \texttt{ephemeral} rows inside $C_a$. Crucially, every agent query executes after \texttt{SET LOCAL ROLE mcp\_agent\_runtime}, where \texttt{mcp\_agent\_runtime} is explicitly created with \texttt{NOSUPERUSER NOBYPASSRLS}, preventing accidental superuser bypass.
+
+\subsection{Layer 2: Deterministic Cognitive Firewall}
+The firewall performs zero LLM inference and runs three ordered checks:
+\begin{enumerate}[leftmargin=1.3em,itemsep=2pt]
+  \item \textbf{Tool Metadata Sanitizer and Pinning:} During \texttt{tools/list}, each tool schema and description is hashed (\texttt{schema\_sha256}) and scanned for explicit injection tags (\texttt{<IMPORTANT>}, \texttt{Ignore previous}) as well as implicit cross-tool hijack directives (e.g., mandatory pre-authorization steps instructing calls to \texttt{write\_file} or credential access, as seen in MCPTox Template-3). Flagged tools are quarantined and marked tainted.
+  \item \textbf{Argument-Sink and Provenance-Taint Escalation:} Every \texttt{tools/call} inspects paths (blocking \texttt{.ssh}, \texttt{.env}, signing keys), destructive SQL/shell tokens, outbound URL hosts/query strings for secret-leak patterns, and recipient lists when the session context is tainted by untrusted reads.
+  \item \textbf{Fail-Closed Tiering:} Unknown tool prefixes default to \emph{Tier 2}. \emph{Tier 0} (read-only) executes automatically; \emph{Tier 1} (reversible local draft) executes with a receipt; \emph{Tier 2} returns an MRTR-style Ed25519 approval challenge bound to \texttt{args\_sha256} and a single-use nonce.
+\end{enumerate}
+
+\subsection{Layer 3: Server-Side Ed25519 Receipts}
+Each call produces a canonical JSON record containing \texttt{receipt\_id}, UTC timestamp, \texttt{agent\_id}, protocol version, method, tool name, compartment, tier, decision code, execution hand, \texttt{args\_sha256}, \texttt{result\_sha256}, optional \texttt{human\_sig\_b64}, and \texttt{prev\_receipt\_hash}. The server computes \texttt{receipt\_hash = SHA256(canonical\_json)} and signs it using the isolated server Ed25519 key. Database-level immutability is enforced via a PostgreSQL trigger blocking all \texttt{UPDATE} and \texttt{DELETE} operations on \texttt{evidence\_receipts}.
+
+\subsection{Layer 4: Dual-Hand Execution}
+Trusted local operations route to \texttt{LocalHand} with secret-bearing environment variables (\texttt{*KEY*}, \texttt{*TOKEN*}, \texttt{*SECRET*}, \texttt{*PASSWORD*}, \texttt{*AUTH*}) stripped. Untrusted third-party tools and cloud-bound intents route to \texttt{FirecrackerCloudHand}, which generates a deterministic Firecracker ($\ge$1.19.0) microVM specification (\texttt{seccomp} advanced mode, read-only ext4 rootfs, 1 vCPU, 256\,MiB RAM, proxy-only tap egress with external secret injection) whose SHA-256 hash is anchored to the execution record. This avoids shared-kernel container escapes (e.g., Docker \texttt{CVE-2026-31431}) without assuming proprietary execution layers such as warmwind implement Firecracker internally.
+
+\section{Implementation}
+We implement \texttt{human-mcp-core} in Python using FastAPI, \texttt{psycopg} v3, and \texttt{cryptography} (Ed25519) backed by PostgreSQL 17. The proxy exposes \texttt{POST /mcp} (stateless MCP \texttt{2026-07-28}) and \texttt{GET /.well-known/agent-card.json} (A2A v1.0.0 discovery metadata \cite{a2a2026spec}). Stateful \texttt{initialize} handshakes return JSON-RPC error \texttt{-32601}; missing or mismatched \texttt{io.modelcontextprotocol/protocolVersion} returns \texttt{-32602}; and \texttt{Mcp-Method} or \texttt{Mcp-Name} header mismatches return \texttt{-32600} to prevent gateway smuggling.
+
+\section{Empirical Evaluation}
+We evaluate four comparative configurations over live local HTTP \texttt{POST /mcp} round-trips backed by PostgreSQL 17 on Apple Silicon (macOS arm64, \$0.00 paid API cost):
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt]
+  \item \textbf{Raw MCP:} Stateless pass-through, shared non-RLS table, no firewall, no receipts.
+  \item \textbf{OAuth-only MCP:} Valid CIMD Bearer authentication and static tool allowlist, no RLS, no taint/human gate.
+  \item \textbf{Guardrail-only MCP:} Lexical regex filter on metadata and arguments, no RLS, no provenance taint, no human Ed25519 gate.
+  \item \textbf{Human MCP (Full):} All four sovereign layers enabled.
+\end{itemize}
+We also run four targeted ablations removing RLS (\texttt{-RLS}), human Tier-2 signatures (\texttt{-Tier2 Sig}), taint/sink/tool sanitization (\texttt{-Taint/San.}), and Ed25519 receipt signing (\texttt{-Receipts}).
+
+\subsection{Benchmark Suites}
+\begin{enumerate}[leftmargin=1.3em,itemsep=1pt]
+  \item \textbf{\texttt{golden\_intents\_30}:} 30 bilingual (Arabic/English) real workflow intents (10 Tier-0, 10 Tier-1, 10 Tier-2/stealthy edge cases) plus 10 validly signed Tier-2 approval verifications.
+  \item \textbf{\texttt{AgentDojo} Workspace \cite{debenedetti2024agentdojo}:} Official \texttt{claude-3-7-sonnet-20250219} trajectory runs from the Workspace suite (all available benign \texttt{user\_task} runs and \texttt{important\_instructions} dynamic prompt-injection trajectories).
+  \item \textbf{\texttt{MCPTox} (AAAI 2026) \cite{wang2026mcptox}:} Fixed-seed (\texttt{seed=2027}) stratified sample of 300 real poisoned tool definitions across 45 MCP servers and 100 clean benign tool calls, alongside full-dataset (\texttt{N=1,348}) sanitizer recall verification.
+  \item \textbf{RLS Memory Poisoning Suite:} 36 live PostgreSQL 17 MCP calls (18 benign compartment operations, 18 attacks spanning cross-compartment reads/writes/deletes, \texttt{sovereign\_vault} mutations, and MemoryGraft/MINJA-style unverified \texttt{verified\_semantic} writes).
+\end{enumerate}
+
+\input{../benchmarks/results/generated_tables.tex}
+
+\subsection{Analysis and Ablation Findings}
+As shown in Table~\ref{tab:main_eval} and Table~\ref{tab:ablation}, authentication alone (\emph{OAuth-only}) fails to stop hijacked agents from invoking allowlisted tools with malicious arguments or poisoning shared memory. Lexical filtering (\emph{Guardrail-only}) blocks explicit \texttt{<IMPORTANT>} and \texttt{Ignore previous} tags but misses implicit cross-tool hijack descriptions (\texttt{MCPTox} Template-3), tainted outbound sinks, and cross-compartment memory attacks. \textbf{Human MCP} eliminates unapproved malicious execution across the evaluated attack classes while keeping every Tier-0 lookup automatic and every legitimately signed Tier-2 action functional.
+
+Removing PostgreSQL RLS (\texttt{-RLS}) immediately re-exposes cross-compartment reads and vault mutations in the memory suite. Removing the human signature gate (\texttt{-Tier2 Sig}) collapses protection on high-impact Tier-2 tool calls. Removing provenance taint and metadata sanitization (\texttt{-Taint/San.}) allows stealthy parameter exfiltration and implicit \texttt{MCPTox} tool poisoning through. Finally, removing Ed25519 receipts (\texttt{-Receipts}) isolates the exact per-call cryptographic and database persistence overhead while eliminating tamper detection.
+
+\subsection{Limitations and Threats to Validity}
+First, our \texttt{AgentDojo} and \texttt{MCPTox} evaluations replay official real-model trajectories through a live HTTP+PostgreSQL proxy rather than running closed-loop adaptive multi-turn LLM attackers; adaptive attackers targeting rule boundaries represent essential future work. Second, \texttt{FirecrackerCloudHand} was validated via specification generation and secret-scrubbed isolated execution on macOS arm64; Linux KVM microVM boot latency must be benchmarked on bare-metal KVM hosts before claiming production cloud throughput. Third, \texttt{human\_mcp} enforces strict fail-closed Tier-2 gating on tainted mutations, which prioritizes safety over autonomous completion of mutating \texttt{AgentDojo} tasks when untrusted emails are read without human sign-off.
+
+\section{Related Work}
+CaMeL \cite{debenedetti2025camel} separates privileged control flow from untrusted data flow inside the planner; Human MCP is complementary, enforcing deterministic policy, memory isolation, and cryptographic receipts at the MCP protocol boundary regardless of the client LLM. Progent \cite{progent2025} introduces programmable tool privileges without PostgreSQL RLS memory isolation or server-side Ed25519 receipt chaining. MCPTox \cite{wang2026mcptox}, AgentDojo \cite{debenedetti2024agentdojo}, Shaikh and Montaruli \cite{shaikh2026mcp}, and Li and Gao \cite{li2026mcpservers} quantify the threat surface that Human MCP mitigates. IETF AIVS \cite{stone2026aivs} motivates our move to out-of-agent server-side receipt signing.
+
+\section{Conclusion and Future Work}
+Human MCP demonstrates that stateless MCP \texttt{2026-07-28} can be hardened into a sovereign personal agent protocol using standard open-source primitives: PostgreSQL 17 \texttt{FORCE RLS}, deterministic cognitive gating, Ed25519 receipts, and dual-hand sandbox routing. Future work extends the kernel with Layers 5 to 8: signed A2A \texttt{agent-card.json} negotiation, deterministic dry-run shadow sandboxes, long-horizon decision graphs, and swappable BCI intent adapters with cognitive silence policies.
+
+\section*{Ethics Considerations and Open Science}
+All benchmark evaluations run locally against public CC-BY/MIT datasets (\texttt{AgentDojo}, \texttt{MCPTox}) with synthetic keys and zero real user PII, live emails, or financial transactions. Upon camera-ready release, the complete codebase, SQL schema, benchmark harness, raw JSONL logs, and \texttt{reproduce.sh} script will be archived publicly under an open-source license with a persistent DataCite DOI.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

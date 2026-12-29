@@ -1,0 +1,32 @@
+{
+  "title": "Human MCP: Sovereign Memory Isolation, Deterministic Cognitive Gating, and Server-Side Ed25519 Receipts over Stateless MCP 2026-07-28",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-29",
+  "creators": [
+    {
+      "name": "Ramadan, Ahmed Issam",
+      "affiliation": "Artelligence Research, Cairo, Egypt"
+    }
+  ],
+  "description": "Human MCP is a sovereign four-layer proxy kernel placed between untrusted interchangeable AI agents and user execution surfaces over stateless MCP 2026-07-28. It enforces a 2D PostgreSQL 17 FORCE ROW LEVEL SECURITY memory matrix (domain compartment x trust state), a zero-LLM deterministic Tier 0/1/2 Cognitive Firewall with single-use human Ed25519 approval tokens, server-side Ed25519 hash-chained append-only execution receipts, and dual-hand local/Firecracker (>=1.19.0) execution routing. Across live local HTTP+PostgreSQL 17 benchmarks (AgentDojo Workspace, MCPTox AAAI 2026, golden_intents_30, and a 36-case RLS memory suite), Human MCP reduces overall ASR from 100.00% (Raw MCP) and 40.53% (Guardrail-only) to 0.00% (95% CI [0.00%, 1.12%]) with 89.33% utility, 8.43ms p50 latency, and 100% receipt tamper detection.",
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": [
+    "Model Context Protocol",
+    "MCP 2026-07-28",
+    "Agent Security",
+    "PostgreSQL RLS",
+    "Ed25519",
+    "Prompt Injection",
+    "Tool Poisoning",
+    "Cognitive Firewall"
+  ],
+  "related_identifiers": [
+    {
+      "relation": "isSupplementTo",
+      "identifier": "https://github.com/ahmedissamramadan/human-mcp",
+      "scheme": "url"
+    }
+  ]
+}

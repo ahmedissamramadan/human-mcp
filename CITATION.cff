@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use Human MCP or reproduce its benchmarks, please cite it using the metadata below."
+title: "Human MCP: Sovereign Memory Isolation, Deterministic Cognitive Gating, and Server-Side Ed25519 Receipts over Stateless MCP 2026-07-28"
+version: "1.0.0"
+date-released: "2026-12-29"
+license: "MIT"
+repository-code: "https://github.com/ahmedissamramadan/human-mcp"
+url: "https://github.com/ahmedissamramadan/human-mcp"
+authors:
+  - family-names: "Ramadan"
+    given-names: "Ahmed Issam"
+    affiliation: "Artelligence Research, Cairo, Egypt"
+    email: "ahmedissamramadan@gmail.com"
+keywords:
+  - "Model Context Protocol"
+  - "MCP 2026-07-28"
+  - "Agent Security"
+  - "PostgreSQL RLS"
+  - "Ed25519"
+  - "Prompt Injection"
+  - "Tool Poisoning"
+  - "Cognitive Firewall"
