@@ -1,6 +1,6 @@
 # Human MCP Core (v1.0)
 
-![Human MCP v1.0.1 Sovereign 4-Layer Kernel](launch_kit/Human_MCP_Hero_EN_1200x675.png)
+![Human MCP v1.0.1 Sovereign 4-Layer Kernel](launch_kit/Human_MCP_Hero_EN_v3_1200x675.png)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25765127.svg)](https://doi.org/10.5281/zenodo.25765127)
 [![CI](https://github.com/ahmedissamramadan/human-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedissamramadan/human-mcp/actions/workflows/ci.yml)
