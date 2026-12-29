@@ -1,5 +1,7 @@
 # Human MCP Core (v1.0)
 
+![Human MCP v1.0.1 Sovereign 4-Layer Kernel](launch_kit/Human_MCP_Hero_EN_1200x675.png)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25765127.svg)](https://doi.org/10.5281/zenodo.25765127)
 [![CI](https://github.com/ahmedissamramadan/human-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedissamramadan/human-mcp/actions/workflows/ci.yml)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0009--9839--1612-A6CE39.svg)](https://orcid.org/0009-0009-9839-1612)

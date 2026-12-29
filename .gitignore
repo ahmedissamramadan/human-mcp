@@ -16,3 +16,6 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
 .DS_Store
+
+launch_kit/_html/
+launch_kit/Human_MCP_Launch_Reel_1080x1920.mp4
