@@ -1,12 +1,13 @@
 # Human MCP Core (v1.0)
 
 [![CI](https://github.com/ahmedissamramadan/human-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedissamramadan/human-mcp/actions/workflows/ci.yml)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0009--9839--1612-A6CE39.svg)](https://orcid.org/0009-0009-9839-1612)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![MCP Spec](https://img.shields.io/badge/MCP-2026--07--28%20Stateless-111111.svg)](https://modelcontextprotocol.io/)
 
 **A Sovereign Four-Layer Protocol Kernel for Memory Isolation, Deterministic Cognitive Gating, Server-Side Ed25519 Receipts, and Dual-Hand Sandboxing over Stateless MCP `2026-07-28`.**
 
-- **Author:** Ahmed Issam Ramadan (Independent Systems Architect & Founder, Artelligence Research, Cairo, Egypt)
+- **Author:** Ahmed Issam Ramadan (Independent Systems Architect & Founder, Artelligence Research, Cairo, Egypt) | ORCID: https://orcid.org/0009-0009-9839-1612
 - **Preprint (Named):** [paper/human_mcp_sais2027.pdf](paper/human_mcp_sais2027.pdf)
 - **Double-Blind Submission Edition:** [paper/human_mcp_sais2027_double_blind.pdf](paper/human_mcp_sais2027_double_blind.pdf)
 - **Target Venues:** USENIX SAIS '27 (Paper Deadline: Feb 4, 2027 AoE) and ACM CCS 2027 Cycle 2 (Abstract: Apr 12, 2027; Paper: Apr 19, 2027 AoE)

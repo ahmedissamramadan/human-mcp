@@ -1,6 +1,6 @@
 # Human MCP: الخريطة الكبيرة وسجل الحقائق الموثقة (Big Picture & Truth Ledger)
 
-- **المالك:** أحمد عصام رمضان (Ahmed Issam Ramadan), Independent Systems Architect / Founder, Artelligence (Cairo, Egypt)
+- **المالك:** أحمد عصام رمضان (Ahmed Issam Ramadan), Independent Systems Architect / Founder, Artelligence (Cairo, Egypt) | ORCID: `https://orcid.org/0009-0009-9839-1612` | Zenodo: `@ahmedissam`
 - **آخر تحديث:** 2026-12-29
 - **المشروع الأساسي:** `human-mcp-v1` (النواة: `human-mcp-core`)
 - **الإطار الاستراتيجي:** المشروع التطبيقي الموحد داخل **AI Top 1% Mastery Roadmap - Q1 2027** (12 أسبوع، 85 ساعة، بداية W01 يوم 28 ديسمبر 2026)، مع احترام تجميد المشاريع الجانبية حتى 19 فبراير 2027.
