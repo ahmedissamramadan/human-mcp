@@ -1,6 +1,6 @@
 [project]
 name = "human-mcp-core"
-version = "1.0.0"
+version = "1.0.1"
 description = "Sovereign memory, deterministic cognitive firewall, server-side Ed25519 receipts, and dual-hand stateless MCP 2026-07-28 proxy."
 requires-python = ">=3.11"
 dependencies = [

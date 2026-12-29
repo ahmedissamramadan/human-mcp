@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use Human MCP or reproduce its benchmarks, please cite it using the metadata below."
 title: "Human MCP: Sovereign Memory Isolation, Deterministic Cognitive Gating, and Server-Side Ed25519 Receipts over Stateless MCP 2026-07-28"
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-29"
 license: "MIT"
 repository-code: "https://github.com/ahmedissamramadan/human-mcp"
