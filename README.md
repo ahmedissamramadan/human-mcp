@@ -54,6 +54,28 @@ Protocol compliance: **Stateless MCP `2026-07-28`** (`params._meta["io.modelcont
 
 ---
 
+## Drop-In CLI (`human-mcp wrap`)
+
+Wrap any existing stdio MCP server (Claude Desktop, Cursor, Antigravity) with tool-description sanitization, deterministic Tier 0/1/2 gating, and hash-chained Ed25519 receipts in seconds:
+
+```bash
+pip install -e .
+
+# Wrap any stdio MCP server
+human-mcp wrap \
+  --compartment professional \
+  --receipt-log ./human_mcp_receipts.jsonl \
+  -- python3 path/to/your_mcp_server.py
+
+# Verify tamper-evident Ed25519 receipt chain
+human-mcp verify ./human_mcp_receipts.jsonl
+
+# Inspect version and public key fingerprints
+human-mcp info
+```
+
+---
+
 ## One-Command Reproduction
 
 ```bash

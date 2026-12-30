@@ -19,6 +19,9 @@ dev = [
     "numpy>=1.26.0",
 ]
 
+[project.scripts]
+human-mcp = "human_mcp_core.cli:main"
+
 [build-system]
 requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
